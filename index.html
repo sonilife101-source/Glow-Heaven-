@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glow Heaven - Candle Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin:0;
+        padding:0;
+        background: url('https://images.unsplash.com/photo-1504544750208-dc0358e63f7f') no-repeat center center fixed;
+        background-size: cover;
+        color:#4a2f1d;
+    }
+    header {
+        text-align:center;
+        padding:2rem;
+        background: rgba(255,255,255,0.7);
+        font-family: 'Great Vibes', cursive;
+        font-size: 3rem;
+        text-shadow: 0 0 10px #ffb347;
+    }
+    .section { padding:2rem; text-align:center; }
+    .price-container { display:flex; justify-content:center; gap:2rem; margin:2rem 0; }
+    .price-card { background: rgba(255,255,255,0.7); padding:1rem 2rem; border-radius:10px; }
+    .gallery { display:flex; justify-content:center; gap:1rem; flex-wrap:wrap; margin:2rem 0; }
+    .gallery img { width:150px; height:150px; object-fit:cover; border-radius:12px; cursor:pointer; transition: transform 0.3s;}
+    .gallery img:hover { transform: scale(1.1); }
+    button { cursor:pointer; font-family: 'Great Vibes', cursive; }
+    #themeToggle { position:fixed; top:10px; right:10px; background:#ffb347; color:white; border:none; padding:0.5rem 1rem; border-radius:10px; }
+</style>
+</head>
+<body>
+
+<header contenteditable="true">Glow Heaven - Candle Store</header>
+
+<button id="themeToggle">Toggle Theme</button>
+
+<section id="about" class="section">
+<h2 contenteditable="true">About Glow Heaven</h2>
+<p contenteditable="true">We craft beautiful, handmade scented candles to light up your life.</p>
+</section>
+
+<section class="section">
+<h2>Candle Gallery</h2>
+<div class="gallery">
+<img src="https://images.unsplash.com/photo-1519681393784-d120267933ba" alt="Candle 1">
+<img src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f" alt="Candle 2">
+<img src="https://images.unsplash.com/photo-1506084868230-bb9d95c24759" alt="Candle 3">
+</div>
+</section>
+
+<section id="prices" class="section">
+<h2>Our Prices</h2>
+<div class="price-container">
+    <div class="price-card"><h3>Simple Candle</h3><p>$10</p></div>
+    <div class="price-card"><h3>Scented Candle</h3><p>$15</p></div>
+    <div class="price-card"><h3>Premium Candle</h3><p>$25</p></div>
+</div>
+</section>
+
+<section id="game" class="section">
+<h2>Candle Game</h2>
+<p id="scoreDisplay">Candles Lit: 0</p>
+<div style="display:flex; justify-content:center; gap:2rem;">
+    <div class="candle" onclick="lightCandle(this)" style="width:50px; height:150px; background:#ffcc33; border-radius:10px; position:relative; cursor:pointer;">
+        <div class="flame" style="width:20px; height:20px; background:#fffa75; border-radius:50%; position:absolute; top:-20px; left:50%; transform:translateX(-50%);"></div>
+    </div>
+    <div class="candle" onclick="lightCandle(this)" style="width:50px; height:150px; background:#ffcc33; border-radius:10px; position:relative; cursor:pointer;">
+        <div class="flame" style="width:20px; height:20px; background:#fffa75; border-radius:50%; position:absolute; top:-20px; left:50%; transform:translateX(-50%);"></div>
+    </div>
+</div>
+</section>
+
+<section id="customizer" class="section" style="background:linear-gradient(to bottom, #fff8f0, #ffe0b2); border-radius:15px;">
+<h2 style="font-family:'Great Vibes', cursive;">Customize Your Candle</h2>
+
+<div style="margin:1rem;">
+<label for="candleColor">Choose Candle Color:</label>
+<input type="color" id="candleColor" value="#ffcc33">
+</div>
+
+<div style="margin:1rem;">
+<label for="flameColor">Choose Flame Color:</label>
+<input type="color" id="flameColor" value="#fffa75">
+</div>
+
+<div style="margin:1rem;">
+<label for="bgColor">Choose Background Color:</label>
+<input type="color" id="bgColor" value="#fff8f0">
+</div>
+
+<div style="margin:1rem;">
+<label for="uploadImage">Upload Your Candle Image:</label>
+<input type="file" id="uploadImage" accept="image/*">
+</div>
+
+<h3 style="font-family:'Great Vibes', cursive;">Preview</h3>
+<div id="customPreview" style="width:200px; height:300px; margin:auto; position:relative; border:2px solid #ccc; border-radius:15px; background:#fff8f0;">
+    <div id="previewCandle" style="width:80px; height:200px; background:#ffcc33; border-radius:10px 10px 0 0; position:absolute; bottom:20px; left:50%; transform:translateX(-50%);">
+        <div id="previewFlame" style="width:25px; height:25px; background:#fffa75; border-radius:50%; position:absolute; top:-25px; left:50%; transform:translateX(-50%);"></div>
+    </div>
+    <img id="previewImage" src="" style="display:none; position:absolute; width:100%; height:100%; object-fit:contain; border-radius:15px;">
+</div>
+
+<button onclick="placeCustomOrder()" style="margin-top:20px; background:#ffb347; color:white; padding:0.75rem 1.5rem; border:none; border-radius:12px;">Place Custom Order</button>
+</section>
+
+<script>
+// Scroll to section
+function scrollToSection(id) {
+    document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+
+// Candle Game
+let score = 0;
+function lightCandle(candle) {
+    const flame = candle.querySelector('.flame');
+    if(flame.style.display !== 'none') {
+        flame.style.display = 'none';
+        score++;
+    } else {
+        flame.style.display = 'block';
+        score--;
+    }
+    document.getElementById('scoreDisplay').textContent = 'Candles Lit: ' + score;
+}
+
+// Dark/Light Mode
+const themeToggle = document.getElementById('themeToggle');
+themeToggle.addEventListener('click', () => {
+    if(document.body.style.background.includes('linear-gradient')) {
+        document.body.style.background = '#2c2c2c';
+        document.body.style.color = '#f5f5f5';
+    } else {
+        document.body.style.background = 'url("https://images.unsplash.com/photo-1504544750208-dc0358e63f7f") no-repeat center center fixed, radial-gradient(circle at center, #fff8f0, #ffe0b2)';
+        document.body.style.color = '#4a2f1d';
+    }
+});
+
+// Customizer functionality
+const candleColor = document.getElementById('candleColor');
+const flameColor = document.getElementById('flameColor');
+const bgColor = document.getElementById('bgColor');
+const uploadImage = document.getElementById('uploadImage');
+const previewCandle = document.getElementById('previewCandle');
+const previewFlame = document.getElementById('previewFlame');
+const previewImage = document.getElementById('previewImage');
+const customPreview = document.getElementById('customPreview');
+
+candleColor.addEventListener('input', () => previewCandle.style.background = candleColor.value);
+flameColor.addEventListener('input', () => previewFlame.style.background = flameColor.value);
+bgColor.addEventListener('input', () => customPreview.style.background = bgColor.value);
+
+uploadImage.addEventListener('change', function() {
+  const file = uploadImage.files[0];
+  if(file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      previewImage.src = e.target.result;
+      previewImage.style.display = 'block';
+      previewCandle.style.display = 'none';
+    }
+    reader.readAsDataURL(file);
+  }
+});
+
+function placeCustomOrder() {
+  let candleDetails = `Custom Candle Order:
+Candle Color: ${candleColor.value}
+Flame Color: ${flameColor.value}
+Background Color: ${bgColor.value}`;
+  
+  if(previewImage.src) candleDetails += `\nUploaded Image: Attached`;
+
+  window.open(`https://wa.me/919876543210?text=${encodeURIComponent(candleDetails)}`, '_blank');
+}
+</script>
+
+</body>
+</html>
